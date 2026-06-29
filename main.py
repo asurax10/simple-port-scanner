@@ -1,29 +1,35 @@
 import socket
 import threading
-target = input("Enter website or IP adress: ")
+import time
+from scanner.core import scan_range
 
-print(f"Scanning {target}...")
 
-def scan_port(port):
-    sock = socket.socket(socket.AF_INET , socket.SOCK_STREAM)
-    sock.settimeout(0.5)
+target = input("Enter target (IP or domain): ")
 
-    result = sock.connect_ex((target, port))
+start_time =  time.time()
 
-    if result == 0:
-        print(f"Port {port} is OPEN")
+print(f"\nScanning {target}...\n")
 
-    sock.close()
+results = scan_range(target)
 
-    threads = []
 
-    for port in range(1, 1025):
-        t = threading.Thread(target=scan_port, args=(port,))
-        threads.append(t)   
-        t.start()
+if results:
 
-    for t in threads:
-        t.join() 
-   
+    print("Open ports found:\n")
 
-print("Scan complete.")
+    for item in results:
+
+        print(f"Port {item['port']} OPEN")
+
+        if item["banner"]:
+            print(f"  Service: {item['banner'][:100]}")
+
+else:
+    print("No open ports found.")
+
+end_time = time.time()
+
+print(f"\nPorts scanned: 1024")
+print(f"Time taken: {end_time - start_time:.2f} seconds")
+
+print("\nScan complete.")
